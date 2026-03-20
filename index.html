@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Odoo Task Guide · TDS-RAD</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f0f11;--s1:#17171a;--s2:#1e1e22;
+  --b1:rgba(255,255,255,.07);--b2:rgba(255,255,255,.13);
+  --ac:#7c6af7;--ac2:#a89cf7;--acbg:rgba(124,106,247,.12);--acbr:rgba(124,106,247,.3);
+  --tx:#f0eff4;--tx2:#8e8d99;--tx3:#5a5a66;
+  --gn:#3ecf8e;--gnbg:rgba(62,207,142,.1);
+  --mono:'DM Mono',monospace;--sans:'Sora',sans-serif;
+}
+body{background:var(--bg);color:var(--tx);font-family:var(--sans);font-size:14px;min-height:100vh;display:flex;flex-direction:column}
+
+/* HEADER */
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:13px 24px;border-bottom:1px solid var(--b1);background:rgba(15,15,17,.95);backdrop-filter:blur(12px);z-index:100;position:sticky;top:0}
+.logo{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:500}
+.logo-ic{width:28px;height:28px;background:var(--ac);border-radius:7px;display:flex;align-items:center;justify-content:center}
+.logo-ic svg{width:14px;height:14px;fill:white}
+.badge{font-family:var(--mono);font-size:10px;color:var(--tx3);border:1px solid var(--b2);padding:3px 8px;border-radius:4px}
+
+/* LAYOUT */
+.app{display:flex;flex:1;height:calc(100vh - 55px);overflow:hidden}
+.sidebar{width:232px;flex-shrink:0;border-right:1px solid var(--b1);display:flex;flex-direction:column;overflow-y:auto}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+
+/* SIDEBAR */
+.sb-modes{display:flex;gap:6px;padding:12px 12px 8px}
+.sb-mode{flex:1;padding:7px 4px;font-family:var(--sans);font-size:11px;font-weight:500;border-radius:7px;border:1px solid var(--b2);background:transparent;color:var(--tx2);cursor:pointer;transition:all .15s;text-align:center}
+.sb-mode.on{background:var(--ac);border-color:var(--ac);color:white}
+.sb-lbl{font-family:var(--mono);font-size:10px;color:var(--tx3);letter-spacing:.08em;text-transform:uppercase;padding:8px 16px 4px}
+.sb-item{display:flex;align-items:center;gap:9px;padding:8px 16px;cursor:pointer;font-size:12px;color:var(--tx2);transition:background .12s;border-right:2px solid transparent}
+.sb-item:hover{background:var(--s1);color:var(--tx)}
+.sb-item.on{background:var(--acbg);color:var(--ac2);border-right-color:var(--ac)}
+.sb-dot{width:5px;height:5px;border-radius:50%;background:var(--tx3);flex-shrink:0}
+.sb-item.on .sb-dot{background:var(--ac)}
+.sb-item.done .sb-dot{background:var(--gn)}
+.sb-div{height:1px;background:var(--b1);margin:8px 0}
+
+/* SCREENS */
+.screen{display:none;flex:1;overflow:hidden}
+.screen.on{display:flex;animation:fu .2s ease}
+@keyframes fu{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* INPUT SCREEN */
+.ctr{align-items:center;justify-content:center;padding:32px 20px}
+.card{width:100%;max-width:580px;background:var(--s1);border:1px solid var(--b2);border-radius:16px;padding:32px}
+.card h2{font-size:19px;font-weight:600;margin-bottom:5px}
+.card .sub{color:var(--tx2);font-size:13px;margin-bottom:24px;line-height:1.6}
+.flbl{font-family:var(--mono);font-size:10px;color:var(--tx3);letter-spacing:.07em;text-transform:uppercase;margin-bottom:5px}
+textarea,select,input[type=text]{width:100%;background:var(--s2);border:1px solid var(--b2);border-radius:9px;color:var(--tx);font-family:var(--sans);font-size:13px;padding:11px 13px;outline:none;transition:border-color .18s}
+textarea{resize:none;line-height:1.6}
+textarea:focus,select:focus,input[type=text]:focus{border-color:var(--acbr)}
+textarea::placeholder,input::placeholder{color:var(--tx3)}
+select option{background:var(--s2)}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 20px}
+.fgrp{display:flex;flex-direction:column}
+
+/* BUTTONS */
+.btn{font-family:var(--sans);font-size:13px;font-weight:500;border-radius:9px;padding:11px 20px;cursor:pointer;transition:opacity .15s,transform .1s;border:none;display:inline-flex;align-items:center;gap:6px}
+.btn:active{transform:scale(.98)}
+.btn-p{background:var(--ac);color:white;width:100%;justify-content:center}
+.btn-p:hover{opacity:.88}
+.btn-p:disabled{opacity:.4;cursor:not-allowed}
+.btn-s{background:transparent;color:var(--tx2);border:1px solid var(--b2)}
+.btn-s:hover{color:var(--tx)}
+.btn-sm{font-size:12px;padding:8px 14px}
+.btn-gn{background:var(--gnbg);border:1px solid rgba(62,207,142,.3);color:var(--gn)}
+
+/* CLARIFY */
+.cla-wrap{flex:1;overflow-y:auto;padding:32px}
+.cla-inner{max-width:620px}
+.eyebrow{font-family:var(--mono);font-size:10px;color:var(--ac);letter-spacing:.1em;text-transform:uppercase;margin-bottom:9px}
+.scr-title{font-size:18px;font-weight:600;margin-bottom:5px}
+.scr-sub{font-size:13px;color:var(--tx2);margin-bottom:24px;line-height:1.6}
+.ai-box{background:var(--s1);border:1px solid var(--b2);border-radius:11px;padding:16px 18px;margin-bottom:18px;font-size:13px;line-height:1.7;color:var(--tx2)}
+.ai-box strong{color:var(--tx);font-weight:500}
+.ai-lbl{font-family:var(--mono);font-size:10px;color:var(--ac);margin-bottom:7px;display:flex;align-items:center;gap:5px}
+.ai-dot{width:5px;height:5px;border-radius:50%;background:var(--ac)}
+.q-block{margin-bottom:20px}
+.q-num{font-family:var(--mono);font-size:10px;color:var(--tx3);margin-bottom:3px}
+.q-text{font-size:13px;font-weight:500;color:var(--tx);margin-bottom:10px;line-height:1.5}
+.choices{display:flex;flex-direction:column;gap:7px}
+/* Multi-select choice */
+.choice{display:flex;align-items:center;gap:9px;padding:10px 13px;border:1px solid var(--b2);border-radius:8px;cursor:pointer;transition:border-color .12s,background .12s;font-size:13px;color:var(--tx2);user-select:none}
+.choice:hover{border-color:var(--acbr);background:var(--acbg);color:var(--tx)}
+.choice.on{border-color:var(--ac);background:var(--acbg);color:var(--ac2)}
+.chk{width:15px;height:15px;border:1.5px solid var(--b2);border-radius:4px;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:border-color .12s,background .12s}
+.choice.on .chk{border-color:var(--ac);background:var(--ac)}
+.choice.on .chk::after{content:'✓';font-size:10px;color:white;line-height:1}
+.brow{display:flex;gap:8px;margin-top:24px}
+
+/* GUIDE — BOOK PAGES */
+.guide-wrap{display:flex;flex:1;overflow:hidden}
+.guide-book{flex:1;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.book-page{display:none;flex-direction:column;flex:1;overflow:hidden;animation:pageIn .28s ease}
+.book-page.on{display:flex}
+@keyframes pageIn{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:translateX(0)}}
+@keyframes pageOut{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(-24px)}}
+
+.page-topbar{display:flex;align-items:center;gap:12px;padding:14px 28px;border-bottom:1px solid var(--b1);background:var(--s1);flex-shrink:0}
+.page-step-badge{font-family:var(--mono);font-size:10px;color:var(--ac2);background:var(--acbg);border:1px solid var(--acbr);padding:3px 9px;border-radius:4px;flex-shrink:0}
+.page-title{font-size:14px;font-weight:500;flex:1}
+.page-where{font-family:var(--mono);font-size:10px;color:var(--ac2);background:var(--s2);padding:3px 10px;border-radius:4px;flex-shrink:0;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.page-body{flex:1;overflow-y:auto;padding:28px 32px}
+.page-desc{font-size:13px;color:var(--tx2);line-height:1.75;margin-bottom:16px}
+.page-desc strong{color:var(--tx);font-weight:500}
+.hint-box{background:var(--s2);border-left:2.5px solid var(--ac);border-radius:0 7px 7px 0;padding:10px 14px;font-size:12px;color:var(--tx2);margin-bottom:14px;line-height:1.6}
+.hint-box strong{color:var(--ac2);font-weight:500}
+.doc-link{display:inline-flex;align-items:center;gap:5px;background:var(--s2);border:1px solid var(--b2);border-radius:6px;padding:5px 11px;font-family:var(--mono);font-size:11px;color:var(--tx2);text-decoration:none;margin-bottom:14px;transition:border-color .12s,color .12s}
+.doc-link:hover{border-color:var(--acbr);color:var(--ac2)}
+
+.page-nav{display:flex;align-items:center;justify-content:space-between;padding:14px 28px;border-top:1px solid var(--b1);background:var(--s1);flex-shrink:0}
+.step-dots{display:flex;gap:5px;align-items:center}
+.sdot{width:6px;height:6px;border-radius:50%;background:var(--b2);transition:all .2s;cursor:pointer}
+.sdot.on{background:var(--ac);width:18px;border-radius:3px}
+.sdot.done{background:var(--gn)}
+
+.progress-bar{height:2px;background:var(--s2);flex-shrink:0}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--ac),var(--ac2));transition:width .4s ease}
+
+/* GUIDE CHAT */
+.guide-chat{width:300px;flex-shrink:0;border-left:1px solid var(--b1);display:flex;flex-direction:column;background:var(--s1)}
+.chat-hdr{padding:14px 16px;border-bottom:1px solid var(--b1);font-size:12px;font-weight:500;display:flex;align-items:center;gap:7px;color:var(--tx2)}
+.live-dot{width:5px;height:5px;border-radius:50%;background:var(--gn)}
+.chat-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.cm{font-size:12px;line-height:1.6}
+.cm.u{background:var(--acbg);border:1px solid var(--acbr);border-radius:9px 9px 2px 9px;padding:9px 11px;color:var(--ac2);align-self:flex-end;max-width:88%}
+.cm.a{background:var(--s2);border:1px solid var(--b1);border-radius:2px 9px 9px 9px;padding:9px 11px;color:var(--tx2)}
+.cm.a strong{color:var(--tx);font-weight:500}
+.cm-lbl{font-family:var(--mono);font-size:9px;color:var(--tx3);margin-bottom:3px}
+.chat-in-row{padding:10px;border-top:1px solid var(--b1);display:flex;gap:7px;align-items:flex-end}
+.chat-ta{flex:1;background:var(--s2);border:1px solid var(--b2);border-radius:8px;color:var(--tx);font-family:var(--sans);font-size:12px;padding:8px 11px;resize:none;outline:none;min-height:34px;max-height:80px;line-height:1.5;transition:border-color .18s}
+.chat-ta:focus{border-color:var(--acbr)}
+.chat-ta::placeholder{color:var(--tx3)}
+.chat-send{width:32px;height:32px;background:var(--ac);border:none;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.chat-send:hover{opacity:.85}
+.chat-send svg{width:12px;height:12px;fill:white}
+
+/* DOC SCREENS */
+.doc-chat-wrap{display:flex;flex:1;overflow:hidden}
+.doc-main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.doc-topbar{padding:14px 22px;border-bottom:1px solid var(--b1);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0}
+.doc-chat-area{flex:1;overflow-y:auto;padding:22px}
+.doc-input-row{padding:14px 20px;border-top:1px solid var(--b1);display:flex;gap:9px;align-items:flex-end}
+.doc-input-ta{flex:1;background:var(--s2);border:1px solid var(--b2);border-radius:10px;color:var(--tx);font-family:var(--sans);font-size:13px;padding:11px 13px;resize:none;outline:none;line-height:1.5;transition:border-color .18s}
+.doc-input-ta:focus{border-color:var(--acbr)}
+.doc-input-ta::placeholder{color:var(--tx3)}
+.doc-sidebar{width:250px;flex-shrink:0;border-left:1px solid var(--b1);background:var(--s1);display:flex;flex-direction:column}
+.doc-sb-hdr{padding:12px 14px;border-bottom:1px solid var(--b1);font-family:var(--mono);font-size:10px;color:var(--tx3);letter-spacing:.06em;text-transform:uppercase}
+.doc-sb-body{flex:1;overflow-y:auto;padding:12px 14px}
+.doc-sb-item{margin-bottom:9px;border-left:2px solid var(--acbr);padding-left:8px}
+.doc-sb-q{font-family:var(--mono);font-size:9px;color:var(--tx3);margin-bottom:2px}
+.doc-sb-a{font-size:11px;color:var(--tx2);line-height:1.5}
+.doc-sb-footer{padding:10px 14px;border-top:1px solid var(--b1)}
+
+/* DOC RESULT */
+.doc-result-wrap{display:flex;flex:1;overflow:hidden;flex-direction:column}
+.doc-result-topbar{padding:12px 22px;border-bottom:1px solid var(--b1);display:flex;align-items:center;gap:10px;flex-shrink:0;background:var(--s1)}
+.doc-tabs{display:flex;gap:2px;padding:8px 22px 0;border-bottom:1px solid var(--b1);background:var(--s1);flex-shrink:0}
+.doc-tab{padding:7px 13px;font-size:12px;font-weight:500;cursor:pointer;color:var(--tx2);border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .12s,border-color .12s}
+.doc-tab.on{color:var(--ac2);border-bottom-color:var(--ac)}
+.doc-preview-area{flex:1;overflow-y:auto;padding:28px 32px}
+
+/* BUBBLES for doc interview */
+.bubble-wrap{display:flex;gap:9px;margin-bottom:14px}
+.bubble-wrap.u{flex-direction:row-reverse}
+.bubble-avatar{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:10px;font-weight:600;font-family:var(--mono)}
+.bubble-av-ai{background:var(--acbg);border:1px solid var(--acbr);color:var(--ac2)}
+.bubble-av-u{background:var(--ac);color:white}
+.bubble-body{max-width:82%;background:var(--s1);border:1px solid var(--b2);border-radius:4px 11px 11px 11px;padding:11px 13px;font-size:13px;color:var(--tx2);line-height:1.6}
+.bubble-wrap.u .bubble-body{background:var(--acbg);border-color:var(--acbr);border-radius:11px 4px 11px 11px;color:var(--ac2)}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(5px);z-index:500;display:none;align-items:center;justify-content:center}
+.overlay.on{display:flex;animation:fu .2s ease}
+.modal{background:var(--s1);border:1px solid var(--b2);border-radius:15px;width:520px;max-width:calc(100vw - 32px);max-height:88vh;display:flex;flex-direction:column;overflow:hidden}
+.modal-hdr{display:flex;align-items:center;justify-content:space-between;padding:18px 22px 14px;border-bottom:1px solid var(--b1)}
+.modal-title{font-size:14px;font-weight:600}
+.modal-close{background:transparent;border:none;color:var(--tx2);cursor:pointer;font-size:17px;padding:3px 7px;border-radius:5px}
+.modal-close:hover{color:var(--tx)}
+.modal-body{flex:1;overflow-y:auto;padding:20px 22px}
+.modal-footer{display:flex;align-items:center;justify-content:flex-end;padding:14px 22px;border-top:1px solid var(--b1);gap:8px}
+
+/* Export options */
+.exp-opts{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:20px}
+.exp-opt{border:1px solid var(--b2);border-radius:11px;padding:14px 10px;text-align:center;cursor:pointer;transition:all .15s}
+.exp-opt:hover{border-color:var(--acbr)}
+.exp-opt.on{border:2px solid var(--ac);background:var(--acbg)}
+.exp-opt-icon{font-size:20px;margin-bottom:7px}
+.exp-opt-lbl{font-size:11px;font-weight:500;color:var(--tx2)}
+.exp-opt.on .exp-opt-lbl{color:var(--ac2)}
+.exp-opt-sub{font-size:10px;color:var(--tx3);margin-top:2px}
+
+/* Screenshot slots */
+.ss-slot{background:var(--s2);border:1px solid var(--b2);border-radius:9px;padding:11px 13px;display:flex;align-items:center;gap:9px;margin-bottom:7px}
+.ss-info{flex:1}
+.ss-lbl-input{width:100%;background:transparent;border:none;border-bottom:1px solid var(--b2);color:var(--tx);font-family:var(--sans);font-size:12px;padding:2px 0 4px;outline:none;margin-bottom:5px}
+.ss-thumb{font-size:11px;color:var(--tx3)}
+.ss-pick{flex-shrink:0;background:var(--acbg);border:1px solid var(--acbr);color:var(--ac2);border-radius:6px;padding:5px 10px;font-size:11px;font-weight:500;cursor:pointer;white-space:nowrap}
+.ss-rm{background:transparent;border:none;color:var(--tx3);cursor:pointer;font-size:15px;padding:3px;flex-shrink:0}
+.ss-rm:hover{color:var(--tx2)}
+.exp-hint{background:var(--s2);border-radius:8px;padding:9px 13px;font-size:12px;color:var(--tx3);line-height:1.6}
+.exp-hint strong{color:var(--tx2)}
+
+/* copy success */
+.copy-ok{font-size:12px;font-weight:500;color:var(--gn);opacity:0;transition:opacity .25s;margin-right:auto}
+.copy-ok.on{opacity:1}
+
+/* LOADING */
+.ld{display:flex;align-items:center;gap:9px;color:var(--tx2);font-size:13px;padding:10px 0}
+.spin{width:15px;height:15px;border:2px solid var(--b2);border-top-color:var(--ac);border-radius:50%;animation:sp .75s linear infinite;flex-shrink:0}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* TOAST */
+.toast{position:fixed;bottom:22px;right:22px;background:var(--s1);border:1px solid var(--gn);border-radius:9px;padding:10px 16px;font-size:12px;color:var(--gn);display:flex;align-items:center;gap:7px;opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s;z-index:999;pointer-events:none}
+.toast.on{opacity:1;transform:translateY(0)}
+
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--b2);border-radius:2px}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="logo">
+    <div class="logo-ic">
+      <svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1" opacity=".5"/><rect x="9" y="2" width="5" height="5" rx="1" opacity=".5"/><rect x="2" y="9" width="5" height="5" rx="1" opacity=".5"/><rect x="9" y="9" width="5" height="5" rx="1" opacity=".5"/><rect x="3.5" y="3.5" width="2" height="2" rx=".5"/><rect x="10.5" y="3.5" width="2" height="2" rx=".5"/><rect x="3.5" y="10.5" width="2" height="2" rx=".5"/><rect x="10.5" y="10.5" width="2" height="2" rx=".5"/></svg>
+    </div>
+    Odoo Task Guide
+  </div>
+  <span class="badge">TDS-RAD · Odoo V18</span>
+</header>
+
+<div class="app">
+  <nav class="sidebar">
+    <div class="sb-modes">
+      <button class="sb-mode on" id="mode-doc" onclick="setMode('doc')">Doku</button>
+      <button class="sb-mode" id="mode-guide" onclick="setMode('guide')">Task Guide</button>
+    </div>
+
+    <div id="nav-doc">
+      <div class="sb-lbl">Doku-Assistent</div>
+      <div class="sb-item on" id="si-doc-start" onclick="gotoDocScreen('doc-start')"><span class="sb-dot"></span>Thema wählen</div>
+      <div class="sb-item" id="si-doc-chat" onclick="gotoDocScreen('doc-chat')"><span class="sb-dot"></span>Interview</div>
+      <div class="sb-item" id="si-doc-result" onclick="gotoDocScreen('doc-result')"><span class="sb-dot"></span>Dokumentation</div>
+    </div>
+
+    <div id="nav-guide" style="display:none">
+      <div class="sb-lbl">Task Guide</div>
+      <div class="sb-item" id="si-input" onclick="gotoGuideScreen('input')"><span class="sb-dot"></span>Task eingeben</div>
+      <div class="sb-item" id="si-clarify" onclick="gotoGuideScreen('clarify')"><span class="sb-dot"></span>Rückfragen</div>
+      <div class="sb-item" id="si-guide" onclick="gotoGuideScreen('guide')"><span class="sb-dot"></span>Schritt-Anleitung</div>
+    </div>
+
+    <div class="sb-div"></div>
+    <div class="sb-lbl">Verlauf</div>
+    <div class="sb-item" style="opacity:.4;cursor:default;font-size:11px"><span class="sb-dot"></span>Noch kein Verlauf</div>
+  </nav>
+
+  <main class="main">
+
+    <!-- ═══════════ GUIDE: INPUT ═══════════ -->
+    <div class="screen ctr" id="scr-input">
+      <div class="card">
+        <h2>Welchen Task möchtest du umsetzen?</h2>
+        <p class="sub">Füge deinen zugewiesenen Task ein — die KI analysiert ihn und führt dich Schritt für Schritt durch die Umsetzung in Odoo V18.</p>
+        <div class="flbl">Task-Beschreibung</div>
+        <textarea id="task-input" rows="5" placeholder="z.B. «Lieferanten-Preislisten für Saison 2025 anlegen und den Importartikeln zuweisen»"></textarea>
+        <div class="frow">
+          <div class="fgrp">
+            <div class="flbl">Odoo-Modul (optional)</div>
+            <select id="mod-sel">
+              <option value="">Automatisch erkennen</option>
+              <option>Lager (Inventory)</option><option>Verkauf (Sales)</option>
+              <option>Einkauf (Purchase)</option><option>Personal (HR/Attendance)</option>
+              <option>E-Commerce</option><option>CRM</option><option>Buchhaltung (Accounting)</option>
+            </select>
+          </div>
+          <div class="fgrp">
+            <div class="flbl">Priorität</div>
+            <select id="prio-sel"><option>Normal</option><option>Hoch</option><option>Dringend</option></select>
+          </div>
+        </div>
+        <button class="btn btn-p" id="btn-analyze" onclick="analyzeTask()">Anleitung generieren →</button>
+      </div>
+    </div>
+
+    <!-- ═══════════ GUIDE: CLARIFY ═══════════ -->
+    <div class="screen" id="scr-clarify" style="flex-direction:column">
+      <div class="cla-wrap">
+        <div class="cla-inner">
+          <div class="eyebrow">Schritt 1 / 3 — Analyse</div>
+          <div class="scr-title">Rückfragen zur Präzisierung</div>
+          <div class="scr-sub" id="cla-sub">Die KI analysiert deinen Task…</div>
+          <div id="cla-content"><div class="ld"><div class="spin"></div>Analysiere Task…</div></div>
+          <div class="brow" id="cla-actions" style="display:none">
+            <button class="btn btn-s btn-sm" onclick="gotoGuideScreen('input')">← Zurück</button>
+            <button class="btn btn-s btn-sm" onclick="startBuildGuide(true)">Überspringen</button>
+            <button class="btn btn-p btn-sm" onclick="startBuildGuide(false)">Anleitung erstellen →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ GUIDE: BOOK ═══════════ -->
+    <div class="screen" id="scr-guide" style="flex-direction:row">
+      <div class="guide-book">
+        <div class="progress-bar"><div class="progress-fill" id="prog" style="width:0%"></div></div>
+        <div id="book-pages">
+          <div class="book-page on" id="page-loading">
+            <div class="page-body"><div class="ld"><div class="spin"></div>Erstelle Anleitung…</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="guide-chat">
+        <div class="chat-hdr"><span class="live-dot"></span><span id="chat-ctx">Fragen zu Schritt 1</span></div>
+        <div class="chat-msgs" id="chat-msgs">
+          <div class="cm a"><div class="cm-lbl">KI-Assistent</div>Anleitung wird geladen…</div>
+        </div>
+        <div class="chat-in-row">
+          <textarea class="chat-ta" id="chat-ta" rows="1" placeholder="Frage stellen…" onkeydown="onChatKey(event)"></textarea>
+          <button class="chat-send" onclick="sendChat()"><svg viewBox="0 0 16 16"><path d="M2 8L14 2l-4 12-3-5-5-1z"/></svg></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ DOC: START ═══════════ -->
+    <div class="screen on ctr" id="scr-doc-start">
+      <div class="card">
+        <h2>Was möchtest du dokumentieren?</h2>
+        <p class="sub">Der Assistent führt dich per Interview durch die Erstellung. Am Ende erhältst du einen formatierten Text für die Odoo Wissensdatenbank.</p>
+        <div class="flbl">Thema / Prozess</div>
+        <textarea id="doc-topic" rows="4" placeholder="z.B. «Wie wir neue Saisonartikel im Einkauf erfassen» oder «Unser Reklamationsprozess»"></textarea>
+        <div class="frow">
+          <div class="fgrp">
+            <div class="flbl">Dokumentationstyp</div>
+            <select id="doc-type">
+              <option value="prozess">Prozessbeschreibung</option>
+              <option value="anleitung">Arbeitsanleitung</option>
+              <option value="richtlinie">Richtlinie</option>
+              <option value="checkliste">Checkliste</option>
+              <option value="faq">FAQ-Artikel</option>
+            </select>
+          </div>
+          <div class="fgrp">
+            <div class="flbl">Zielgruppe</div>
+            <select id="doc-audience">
+              <option value="keyuser">Key User</option>
+              <option value="alle">Alle Mitarbeitenden</option>
+              <option value="haendler">Fachhändler</option>
+              <option value="management">Management</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-p" id="btn-doc-start" onclick="startDocInterview()">Interview starten →</button>
+      </div>
+    </div>
+
+    <!-- ═══════════ DOC: CHAT ═══════════ -->
+    <div class="screen" id="scr-doc-chat" style="flex-direction:row">
+      <div class="doc-main">
+        <!-- Progress bar -->
+        <div class="progress-bar"><div class="progress-fill" id="doc-prog" style="width:0%"></div></div>
+
+        <!-- Question card — fills the space -->
+        <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:32px 24px;overflow:hidden">
+          <div style="width:100%;max-width:560px">
+
+            <!-- KI loading state -->
+            <div id="doc-q-loading" style="display:none;text-align:center;padding:40px 0">
+              <div class="ld" style="justify-content:center"><div class="spin"></div>Nächste Frage…</div>
+            </div>
+
+            <!-- Question display -->
+            <div id="doc-q-card" style="animation:fu .25s ease">
+              <div style="font-family:var(--mono);font-size:10px;color:var(--ac);letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px" id="doc-q-num">Frage 1</div>
+              <div style="font-size:18px;font-weight:500;color:var(--tx);line-height:1.5;margin-bottom:24px" id="doc-q-text">Wird geladen…</div>
+              <textarea class="doc-input-ta" id="doc-input-ta" rows="3" placeholder="Deine Antwort…" onkeydown="onDocKey(event)" style="margin-bottom:14px"></textarea>
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <button class="btn btn-s btn-sm" onclick="skipDocQuestion()" id="btn-skip-q">Überspringen</button>
+                <button class="btn btn-p btn-sm" onclick="sendDocAnswer()" id="btn-next-q">Weiter →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom bar -->
+        <div style="padding:12px 24px;border-top:1px solid var(--b1);display:flex;align-items:center;justify-content:space-between;flex-shrink:0">
+          <div style="font-size:12px;color:var(--tx3)" id="doc-chat-title-bar">Interview</div>
+          <button class="btn btn-p btn-sm" id="btn-gen-doc" onclick="generateDoc()" disabled style="opacity:.45">Dokumentation erstellen →</button>
+        </div>
+      </div>
+
+      <!-- Sidebar: collected answers -->
+      <div class="doc-sidebar">
+        <div class="doc-sb-hdr">Bisherige Antworten</div>
+        <div class="doc-sb-body" id="doc-sb-body"><div style="font-size:12px;color:var(--tx3)">Noch keine Antworten…</div></div>
+        <div class="doc-sb-footer">
+          <button class="btn btn-gn btn-sm" style="width:100%" onclick="generateDoc()" id="btn-gen-doc2" disabled style="opacity:.45">Dokumentation erstellen ✓</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ DOC: RESULT ═══════════ -->
+    <div class="screen" id="scr-doc-result" style="flex-direction:column">
+      <div class="doc-result-topbar">
+        <div style="flex:1">
+          <div style="font-size:13px;font-weight:500" id="doc-result-title">Dokumentation</div>
+          <div style="font-size:11px;color:var(--tx3);font-family:var(--mono)">Bereit für Odoo Wissensdatenbank</div>
+        </div>
+        <button class="btn btn-s btn-sm" onclick="gotoDocScreen('doc-chat')">← Interview</button>
+        <button class="btn btn-p btn-sm" onclick="openExportModal()">
+          <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 1v9M4 7l4 4 4-4M2 13h12"/></svg>
+          Exportieren
+        </button>
+      </div>
+      <div class="doc-tabs">
+        <div class="doc-tab on" id="dt-prev" onclick="switchDocTab('prev')">Vorschau</div>
+        <div class="doc-tab" id="dt-raw" onclick="switchDocTab('raw')">HTML-Quellcode</div>
+      </div>
+      <div class="doc-preview-area">
+        <div id="doc-preview" style="max-width:700px"></div>
+        <div id="doc-raw" style="display:none;max-width:700px;background:var(--s2);border:1px solid var(--b1);border-radius:9px;padding:14px;font-family:var(--mono);font-size:11px;color:var(--tx2);line-height:1.7;white-space:pre-wrap"></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ═══════════ EXPORT MODAL ═══════════ -->
+<div class="overlay" id="export-overlay">
+  <div class="modal" style="width:560px">
+    <div class="modal-hdr">
+      <div class="modal-title">Dokumentation exportieren</div>
+      <button class="modal-close" onclick="closeExportModal()">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <!-- Screenshots -->
+      <div class="flbl" style="margin-bottom:8px">Screenshots zu Abschnitten hinzufügen (optional)</div>
+      <div id="ss-slots"></div>
+      <button class="btn btn-s btn-sm" style="width:100%;margin-bottom:20px;border-style:dashed" onclick="addSsSlot()">+ Screenshot hinzufügen</button>
+
+      <!-- Export actions — alle sichtbar -->
+      <div class="flbl" style="margin-bottom:10px">Format wählen &amp; herunterladen</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+
+        <div style="background:var(--s2);border:1px solid var(--b2);border-radius:10px;padding:13px 16px;display:flex;align-items:center;gap:14px">
+          <div style="font-size:20px">📋</div>
+          <div style="flex:1">
+            <div style="font-size:13px;font-weight:500;color:var(--tx)">Zwischenablage (formatiert)</div>
+            <div style="font-size:11px;color:var(--tx3);margin-top:2px">In Odoo mit Ctrl+Shift+V einfügen — behält Formatierung</div>
+          </div>
+          <button class="btn btn-p btn-sm" onclick="runExport('html')" id="btn-exp-html">Kopieren</button>
+        </div>
+
+        <div style="background:var(--s2);border:1px solid var(--b2);border-radius:10px;padding:13px 16px;display:flex;align-items:center;gap:14px">
+          <div style="font-size:20px">📝</div>
+          <div style="flex:1">
+            <div style="font-size:13px;font-weight:500;color:var(--tx)">Nur Text</div>
+            <div style="font-size:11px;color:var(--tx3);margin-top:2px">Unformatierter Reintext — für jeden Editor</div>
+          </div>
+          <button class="btn btn-s btn-sm" onclick="runExport('text')" id="btn-exp-text">Kopieren</button>
+        </div>
+
+        <div style="background:var(--s2);border:1px solid var(--b2);border-radius:10px;padding:13px 16px;display:flex;align-items:center;gap:14px">
+          <div style="font-size:20px">📄</div>
+          <div style="flex:1">
+            <div style="font-size:13px;font-weight:500;color:var(--tx)">Word (.docx)</div>
+            <div style="font-size:11px;color:var(--tx3);margin-top:2px">Bearbeitbares Dokument inkl. Screenshots</div>
+          </div>
+          <button class="btn btn-s btn-sm" onclick="runExport('word')" id="btn-exp-word">Herunterladen</button>
+        </div>
+
+        <div style="background:var(--s2);border:1px solid var(--b2);border-radius:10px;padding:13px 16px;display:flex;align-items:center;gap:14px">
+          <div style="font-size:20px">📑</div>
+          <div style="flex:1">
+            <div style="font-size:13px;font-weight:500;color:var(--tx)">PDF</div>
+            <div style="font-size:11px;color:var(--tx3);margin-top:2px">Druckfenster öffnet sich → «Als PDF speichern»</div>
+          </div>
+          <button class="btn btn-s btn-sm" onclick="runExport('pdf')" id="btn-exp-pdf">Herunterladen</button>
+        </div>
+
+      </div>
+    </div>
+    <div class="modal-footer">
+      <span class="copy-ok" id="copy-ok"></span>
+      <button class="btn btn-s btn-sm" onclick="closeExportModal()">Schliessen</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">✓ <span id="toast-msg"></span></div>
+
+<script>
+'use strict';
+
+// ═══════ STATE ═════════════════════════════════════════════════════════════
+const G = {
+  taskText:'', module:'', aiAnalysis:null, questions:[], answers:{},
+  steps:[], currentPage:0, chatHistory:[]
+};
+const D = {
+  topic:'', type:'', audience:'', history:[], qCount:0,
+  rawHtml:'', sections:[]
+};
+let screenshots = [];
+let ssCounter = 0;
+let exportOpt = 'html';
+let currentMode = 'doc';
+
+const TYPE_LBL   = {prozess:'Prozessbeschreibung',anleitung:'Arbeitsanleitung',richtlinie:'Richtlinie',checkliste:'Checkliste',faq:'FAQ-Artikel'};
+const AUD_LBL    = {keyuser:'Key User',alle:'Alle Mitarbeitenden',haendler:'Fachhändler',management:'Management'};
+
+// ═══════ NAVIGATION ════════════════════════════════════════════════════════
+function setMode(m) {
+  currentMode = m;
+  document.getElementById('nav-guide').style.display = m==='guide'?'block':'none';
+  document.getElementById('nav-doc').style.display   = m==='doc'  ?'block':'none';
+  document.getElementById('mode-guide').classList.toggle('on', m==='guide');
+  document.getElementById('mode-doc').classList.toggle('on',   m==='doc');
+  if (m==='guide') gotoGuideScreen('input');
+  else             gotoDocScreen('doc-start');
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  document.getElementById('scr-'+id).classList.add('on');
+}
+
+function gotoGuideScreen(name) {
+  showScreen(name);
+  ['input','clarify','guide'].forEach(n=>document.getElementById('si-'+n).classList.remove('on'));
+  const el = document.getElementById('si-'+name);
+  if (el) el.classList.add('on');
+}
+
+function gotoDocScreen(name) {
+  showScreen(name);
+  ['doc-start','doc-chat','doc-result'].forEach(n=>{
+    const el = document.getElementById('si-'+n); if(el) el.classList.remove('on');
+  });
+  const el = document.getElementById('si-'+name); if(el) el.classList.add('on');
+}
+
+// ═══════ CLAUDE API ═════════════════════════════════════════════════════════
+async function callClaude(messages, system, maxTokens) {
+  const r = await fetch('/api/chat', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({
+      model:'claude-sonnet-4-20250514',
+      max_tokens: maxTokens,
+      system, messages
+    })
+  });
+  if (!r.ok) { const e=await r.json().catch(()=>({})); throw new Error(e.error?.message||`HTTP ${r.status}`); }
+  return r.json();
+}
+
+// ═══════ JSON SAFE PARSE ════════════════════════════════════════════════════
+function safeJson(raw) {
+  const s = raw.replace(/```json|```/g,'').trim();
+  try { return JSON.parse(s); } catch(_){}
+  const i=s.indexOf('{'), j=s.lastIndexOf('}');
+  if (i>=0&&j>i) { try { return JSON.parse(s.slice(i,j+1)); } catch(_){} }
+  if (i>=0) { try { return JSON.parse(repair(s.slice(i))); } catch(_){} }
+  throw new Error('JSON Parse fehlgeschlagen — bitte erneut versuchen.');
+}
+function repair(s) {
+  s = s.replace(/,\s*"[^"]*$/,'').replace(/:\s*"[^"]*$/,':null').replace(/,\s*$/,'');
+  let o=0,a=0,str=false,esc=false;
+  for (const c of s) {
+    if(esc){esc=false;continue} if(c==='\\'&&str){esc=true;continue}
+    if(c==='"'){str=!str;continue} if(str)continue;
+    if(c==='{')o++;else if(c==='}')o--;else if(c==='[')a++;else if(c===']')a--;
+  }
+  return s+']'.repeat(Math.max(0,a))+'}'.repeat(Math.max(0,o));
+}
+
+// ═══════ TASK GUIDE: ANALYZE ════════════════════════════════════════════════
+async function analyzeTask() {
+  const task = document.getElementById('task-input').value.trim();
+  if (!task) { toast('Bitte Task eingeben'); return; }
+  G.taskText = task;
+  G.module   = document.getElementById('mod-sel').value;
+  G.questions = []; G.answers = {};
+
+  document.getElementById('btn-analyze').disabled = true;
+  gotoGuideScreen('clarify');
+  document.getElementById('cla-content').innerHTML = '<div class="ld"><div class="spin"></div>Analysiere Task…</div>';
+  document.getElementById('cla-actions').style.display = 'none';
+
+  const SYS = `Du bist ein Odoo V18 Implementierungsassistent für TDS-RAD (Schweizer Fahrradhersteller).
+KRITISCH: Nur Odoo V18. Keine älteren Versionen.
+Antworte NUR als JSON (kein Text davor/danach):
+{"erkannterTask":"1 Satz","erkannteModule":"Modul › Untermenü","fragen":[{"frage":"...","typ":"auswahl","optionen":["A","B","C"]}]}
+Typ: "auswahl" (2-4 Optionen, Mehrfachauswahl möglich) oder "freitext". Bei klarem Task: fragen=[].`;
+
+  try {
+    const data = await callClaude(
+      [{role:'user',content:`Task: "${task}"${G.module?'\nModul: '+G.module:''}`}],
+      SYS, 700
+    );
+    const parsed = safeJson(data.content.map(b=>b.text||'').join(''));
+    G.aiAnalysis = parsed;
+    G.questions  = parsed.fragen||[];
+    renderClarify(parsed);
+    document.getElementById('cla-actions').style.display='flex';
+  } catch(e) {
+    document.getElementById('cla-content').innerHTML = `<div style="color:#ef4444;font-size:13px">${e.message}</div>`;
+    document.getElementById('cla-actions').style.display='flex';
+  }
+  document.getElementById('btn-analyze').disabled = false;
+}
+
+function renderClarify(p) {
+  const n = G.questions.length;
+  document.getElementById('cla-sub').textContent = n>0
+    ? `${n} Fragen für eine präzise Anleitung. Mehrfachauswahl möglich.`
+    : 'Task ist klar — direkt zur Anleitung.';
+
+  let html = `<div class="ai-box"><div class="ai-lbl"><span class="ai-dot"></span>KI-Analyse</div>
+    Erkannter Task: <strong>${p.erkannterTask}</strong><br>Modul: <strong>${p.erkannteModule}</strong>
+    ${n>0?`<br>Für eine passgenaue Anleitung brauche ich noch ${n} Info${n>1?'s':''}.`:''}
+  </div>`;
+
+  G.questions.forEach((q,i)=>{
+    if (!G.answers[i]) G.answers[i] = [];
+    html+=`<div class="q-block">
+      <div class="q-num">Frage ${i+1} von ${n}</div>
+      <div class="q-text">${q.frage}</div>`;
+    if (q.typ==='auswahl'&&q.optionen) {
+      html+=`<div class="choices" id="ch-${i}">`;
+      q.optionen.forEach(opt=>{
+        const safe=opt.replace(/'/g,"\\'");
+        html+=`<div class="choice" onclick="toggleChoice(${i},'${safe}',this)"><div class="chk"></div>${opt}</div>`;
+      });
+      html+=`</div>`;
+    } else {
+      html+=`<textarea rows="2" style="margin-top:5px" placeholder="Deine Antwort…" oninput="G.answers[${i}]=[this.value]"></textarea>`;
+    }
+    html+=`</div>`;
+  });
+  document.getElementById('cla-content').innerHTML=html;
+}
+
+function toggleChoice(qi, val, el) {
+  // Multi-select: toggle
+  el.classList.toggle('on');
+  const arr = G.answers[qi] || [];
+  const idx = arr.indexOf(val);
+  if (idx>=0) arr.splice(idx,1); else arr.push(val);
+  G.answers[qi] = arr;
+}
+
+// ═══════ TASK GUIDE: BUILD ══════════════════════════════════════════════════
+async function startBuildGuide(skip) {
+  gotoGuideScreen('guide');
+  document.getElementById('book-pages').innerHTML =
+    '<div class="book-page on" id="page-loading"><div class="page-body"><div class="ld"><div class="spin"></div>Erstelle deine persönliche Anleitung…</div></div></div>';
+  document.getElementById('prog').style.width='0%';
+
+  let answersText='';
+  if (!skip) G.questions.forEach((q,i)=>{
+    const a=G.answers[i]; if(a&&a.length) answersText+=`\n- ${q.frage}: ${Array.isArray(a)?a.join(', '):a}`;
+  });
+
+  const SYS = `Du bist ein Odoo V18 Implementierungsassistent für TDS-RAD (Schweizer Fahrradhersteller, ~60 MA, ~150 Händler).
+KRITISCH — NUR ODOO V18:
+- Alle Menüpfade, Felder, Buttons exakt für V18
+- Keine Pfade aus V16/V17
+- Doku-Links nur https://www.odoo.com/documentation/18.0/
+- Bei unsicheren Pfaden Hinweis einfügen
+
+Antworte NUR als JSON:
+{"titel":"...","modul":"...","zusammenfassung":"1-2 Sätze","schritte":[{"titel":"...","menuepfad":"Modul › Unter › Seite","beschreibung":"HTML mit <strong>Feldnamen</strong>","hinweis":"oder null","dokuLink":"URL oder null"}]}
+4-7 Schritte. Menüpfade DE mit EN-Original in Klammern.`;
+
+  const msg=`Task: "${G.taskText}"\nModul: ${G.aiAnalysis?.erkannteModule||G.module||'?'}${answersText?'\nPräzisierungen:'+answersText:''}`;
+  try {
+    const data = await callClaude([{role:'user',content:msg}], SYS, 4000);
+    const guide = safeJson(data.content.map(b=>b.text||'').join(''));
+    G.steps = guide.schritte.map((s,i)=>({...s,num:i+1,done:false}));
+    G.currentPage = 0;
+    renderBook(guide);
+    G.chatHistory=[];
+    addChatMsg('a','<strong>Anleitung bereit!</strong> Fragen zu jedem Schritt beantworte ich gerne.');
+  } catch(e) {
+    document.getElementById('book-pages').innerHTML=
+      `<div class="book-page on"><div class="page-body"><div style="color:#ef4444;font-size:13px">${e.message}<br><br><button class="btn btn-p btn-sm" onclick="startBuildGuide(${skip})">Nochmal</button></div></div></div>`;
+  }
+}
+
+function renderBook(guide) {
+  const total = G.steps.length;
+  let html='';
+  G.steps.forEach((s,i)=>{
+    html+=`<div class="book-page${i===0?' on':''}" id="bp-${i}">
+      <div class="page-topbar">
+        <div class="page-step-badge">Schritt ${i+1} / ${total}</div>
+        <div class="page-title">${s.titel}</div>
+        <div class="page-where">${s.menuepfad}</div>
+      </div>
+      <div class="page-body">
+        <div class="page-desc">${s.beschreibung}</div>
+        ${s.hinweis?`<div class="hint-box"><strong>Hinweis:</strong> ${s.hinweis}</div>`:''}
+        ${s.dokuLink?`<a class="doc-link" href="${s.dokuLink}" target="_blank">↗ Odoo Dokumentation</a>`:''}
+      </div>
+      <div class="page-nav">
+        <button class="btn btn-s btn-sm" onclick="navPage(${i-1})" ${i===0?'disabled style="opacity:.3"':''}>← Zurück</button>
+        <div class="step-dots" id="dots">
+          ${G.steps.map((_,j)=>`<div class="sdot${j===i?' on':j<i?' done':''}" onclick="navPage(${j})"></div>`).join('')}
+        </div>
+        ${i<total-1
+          ? `<button class="btn btn-p btn-sm" onclick="markDoneNav(${i})">Erledigt → Weiter</button>`
+          : `<button class="btn btn-gn btn-sm" onclick="markDoneNav(${i})" id="btn-last-done">Abschliessen ✓</button>`
+        }
+      </div>
+    </div>`;
+  });
+  document.getElementById('book-pages').innerHTML=html;
+  updateProgress(0);
+  updateChatCtx(0);
+}
+
+function navPage(i) {
+  if (i<0||i>=G.steps.length) return;
+  document.querySelectorAll('.book-page').forEach(p=>p.classList.remove('on'));
+  document.getElementById('bp-'+i).classList.add('on');
+  G.currentPage=i;
+  updateProgress(i);
+  updateChatCtx(i);
+}
+
+function markDoneNav(i) {
+  G.steps[i].done=true;
+  if (i<G.steps.length-1) navPage(i+1);
+  else { toast('Alle Schritte abgeschlossen! 🎉'); addChatMsg('a','<strong>Fertig!</strong> Alle Schritte erledigt. Noch Fragen?'); }
+  updateProgress(G.currentPage);
+}
+
+function updateProgress(i) {
+  const done = G.steps.filter(s=>s.done).length;
+  document.getElementById('prog').style.width=(done/G.steps.length*100)+'%';
+  // rebuild dots on all pages
+  G.steps.forEach((_,pi)=>{
+    const page = document.getElementById('bp-'+pi); if(!page) return;
+    const dots = page.querySelector('.step-dots'); if(!dots) return;
+    dots.innerHTML = G.steps.map((_,j)=>`<div class="sdot${j===G.currentPage?' on':G.steps[j].done?' done':''}" onclick="navPage(${j})"></div>`).join('');
+  });
+}
+
+function updateChatCtx(i) {
+  const el=document.getElementById('chat-ctx'); if(el) el.textContent=`Fragen zu Schritt ${i+1}`;
+}
+
+// ═══════ CHAT ════════════════════════════════════════════════════════════════
+function onChatKey(e){ if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat();} }
+async function sendChat() {
+  const ta=document.getElementById('chat-ta');
+  const msg=ta.value.trim(); if(!msg) return;
+  ta.value=''; addChatMsg('u',msg);
+  const lid='l'+Date.now();
+  document.getElementById('chat-msgs').insertAdjacentHTML('beforeend',
+    `<div class="cm a" id="${lid}"><div class="cm-lbl">KI-Assistent</div><div class="ld" style="padding:0"><div class="spin"></div></div></div>`);
+  scrollChat();
+  const step=G.steps[G.currentPage];
+  const SYS=`Odoo V18 Experte für TDS-RAD. NUR V18-Pfade. Task: "${G.taskText}". Aktueller Schritt: "${step?.titel||''}" (${step?.menuepfad||''}). Kurz auf Deutsch, max 4 Sätze.`;
+  G.chatHistory.push({role:'user',content:msg});
+  try {
+    const data=await callClaude(G.chatHistory,SYS,350);
+    const r=data.content.map(b=>b.text||'').join('');
+    G.chatHistory.push({role:'assistant',content:r});
+    document.getElementById(lid).innerHTML=`<div class="cm-lbl">KI-Assistent</div>${r}`;
+  } catch(e) {
+    document.getElementById(lid).innerHTML=`<div class="cm-lbl">KI-Assistent</div><span style="color:#ef4444">${e.message}</span>`;
+  }
+  scrollChat();
+}
+function addChatMsg(role,html){
+  document.getElementById('chat-msgs').insertAdjacentHTML('beforeend',
+    `<div class="cm ${role}">${role==='a'?'<div class="cm-lbl">KI-Assistent</div>':''}${html}</div>`);
+  scrollChat();
+}
+function scrollChat(){ const m=document.getElementById('chat-msgs'); if(m) m.scrollTop=m.scrollHeight; }
+
+// ═══════ DOC ASSISTANT ═══════════════════════════════════════════════════════
+const DOC_SYS=`Du bist ein Dokumentationsassistent für TDS-RAD (Schweizer Fahrradhersteller, Odoo V18).
+Führe den Key User per Interview — EINE Frage nach der anderen. Nach 6-10 Fragen antworte mit exakt: "INTERVIEW_FERTIG"
+Starte direkt mit der ersten Frage. Kein Intro. Nur Deutsch.`;
+
+async function startDocInterview() {
+  const topic=document.getElementById('doc-topic').value.trim();
+  if(!topic){toast('Bitte Thema eingeben');return;}
+  Object.assign(D,{topic,type:document.getElementById('doc-type').value,audience:document.getElementById('doc-audience').value,history:[],qCount:0,rawHtml:'',sections:[]});
+  screenshots=[];
+  document.getElementById('btn-doc-start').disabled=true;
+  document.getElementById('doc-chat-title-bar').textContent=topic;
+  document.getElementById('doc-sb-body').innerHTML='<div style="font-size:12px;color:var(--tx3)">Noch keine Antworten…</div>';
+  setDocGenBtn(false);
+  document.getElementById('doc-prog').style.width='0%';
+  gotoDocScreen('doc-chat');
+  showDocLoading(true);
+  // Erste Frage holen
+  await fetchNextQuestion(`Thema: "${topic}"\nTyp: ${TYPE_LBL[D.type]}\nZielgruppe: ${AUD_LBL[D.audience]}`, true);
+  document.getElementById('btn-doc-start').disabled=false;
+}
+
+function showDocLoading(on) {
+  document.getElementById('doc-q-loading').style.display = on ? 'block' : 'none';
+  document.getElementById('doc-q-card').style.display   = on ? 'none'  : 'block';
+}
+
+function setDocGenBtn(enabled) {
+  ['btn-gen-doc','btn-gen-doc2'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(!el) return;
+    el.disabled=!enabled;
+    el.style.opacity=enabled?'1':'.45';
+  });
+}
+
+async function fetchNextQuestion(userContent, isFirst=false) {
+  showDocLoading(true);
+  if(!isFirst) D.history.push({role:'user', content:userContent});
+  const msgs = isFirst
+    ? [{role:'user',content:userContent}]
+    : D.history;
+  try {
+    const data=await callClaude(msgs, DOC_SYS, 350);
+    const reply=data.content.map(b=>b.text||'').join('').trim();
+
+    if(reply==='INTERVIEW_FERTIG' || D.qCount>=10) {
+      // Auto-generate
+      generateDoc();
+      return;
+    }
+
+    D.history.push({role:'assistant', content:reply});
+    D.qCount++;
+
+    // Render question card
+    document.getElementById('doc-q-num').textContent=`Frage ${D.qCount}`;
+    document.getElementById('doc-q-text').textContent=reply;
+    document.getElementById('doc-input-ta').value='';
+    showDocLoading(false);
+    document.getElementById('doc-input-ta').focus();
+
+    // Progress: assume ~8 questions total
+    document.getElementById('doc-prog').style.width=Math.min(D.qCount/8*85,85)+'%';
+
+    if(D.qCount>=3) setDocGenBtn(true);
+  } catch(e) {
+    showDocLoading(false);
+    document.getElementById('doc-q-text').textContent='Fehler: '+e.message;
+  }
+}
+
+function updateDocSb() {
+  const ais=D.history.filter(m=>m.role==='assistant');
+  const us=D.history.filter(m=>m.role==='user');
+  let html='';
+  ais.forEach((q,i)=>{
+    const a=us[i]; if(!a) return;
+    html+=`<div class="doc-sb-item">
+      <div class="doc-sb-q">${q.content.slice(0,60)}${q.content.length>60?'…':''}</div>
+      <div class="doc-sb-a">${a.content.slice(0,100)}${a.content.length>100?'…':''}</div>
+    </div>`;
+  });
+  document.getElementById('doc-sb-body').innerHTML=html||'<div style="font-size:12px;color:var(--tx3)">Noch keine Antworten…</div>';
+}
+
+function onDocKey(e){ if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendDocAnswer();} }
+
+async function sendDocAnswer(){
+  const ta=document.getElementById('doc-input-ta');
+  const v=ta.value.trim(); if(!v) return;
+  ta.value='';
+  updateDocSb(); // show answer in sidebar before fetching next
+  await fetchNextQuestion(v);
+  updateDocSb(); // update again after
+}
+
+async function skipDocQuestion() {
+  await fetchNextQuestion('(Übersprungen — keine Antwort)');
+}
+
+// ═══════ DOC GENERATE ════════════════════════════════════════════════════════
+async function generateDoc() {
+  gotoDocScreen('doc-result');
+  document.getElementById('doc-result-title').textContent=D.topic;
+  document.getElementById('doc-preview').innerHTML='<div class="ld"><div class="spin"></div>Erstelle Dokumentation…</div>';
+  document.getElementById('doc-raw').textContent='';
+
+  const transcript=D.history.map(m=>`${m.role==='user'?'Key User':'Assistent'}: ${m.content}`).join('\n\n');
+  const SYS=`Professioneller Dokumentationsautor für TDS-RAD (Odoo V18).
+Erstelle auf Basis des Transkripts eine vollständige Dokumentation.
+NUR JSON (keine Backticks):
+{"titel":"...","typ":"...","zielgruppe":"...","zusammenfassung":"2-3 Sätze","abschnitte":[{"titel":"...","typ":"text|liste|checkliste|tabelle|hinweis","inhalt":"String oder Array"}]}
+- liste/checkliste: inhalt als Array von Strings
+- tabelle: Array von Arrays (erste Zeile = Header)
+- hinweis: kurzer Warntext
+- Fehlende Details sinnvoll ergänzen, Odoo V18 Menüpfade nennen`;
+
+  try {
+    const data=await callClaude([{role:'user',content:`Thema: ${D.topic}\nTyp: ${TYPE_LBL[D.type]}\nZielgruppe: ${AUD_LBL[D.audience]}\n\nTranskript:\n${transcript}`}],SYS,4000);
+    const doc=safeJson(data.content.map(b=>b.text||'').join(''));
+    D.sections=doc.abschnitte||[];
+    const html=buildDocHtml(doc);
+    D.rawHtml=html;
+    document.getElementById('doc-preview').innerHTML=html;
+    document.getElementById('doc-raw').textContent=html;
+  } catch(e) {
+    document.getElementById('doc-preview').innerHTML=`<div style="color:#ef4444;font-size:13px">${e.message} <button class="btn btn-p btn-sm" onclick="generateDoc()">Retry</button></div>`;
+  }
+}
+
+function buildDocHtml(doc) {
+  const now=new Date().toLocaleDateString('de-CH');
+  let h=`<div style="font-family:'Sora',sans-serif">
+    <div style="margin-bottom:22px;padding-bottom:14px;border-bottom:2px solid #eeecff">
+      <div style="font-size:10px;font-weight:500;color:#7c6af7;letter-spacing:.1em;text-transform:uppercase;margin-bottom:7px">${doc.typ||''} · ${doc.zielgruppe||''}</div>
+      <h1 style="font-size:21px;font-weight:600;color:#1a1030;margin:0 0 7px">${doc.titel||D.topic}</h1>
+      <p style="font-size:13px;color:#6b6b7a;margin:0;line-height:1.6">${doc.zusammenfassung||''}</p>
+      <div style="margin-top:9px;font-size:11px;color:#b0b0c0;font-family:monospace">TDS-RAD · Odoo V18 · ${now}</div>
+    </div>`;
+  (doc.abschnitte||[]).forEach(s=>{
+    h+=`<div style="margin-bottom:20px">
+      <h2 style="font-size:14px;font-weight:600;color:#1a1030;margin:0 0 9px;padding-bottom:4px;border-bottom:1px solid #e8e8f0">${s.titel}</h2>`;
+    const c=s.inhalt;
+    if (s.typ==='text') {
+      h+=`<p style="font-size:13px;color:#3a3a48;line-height:1.7;margin:0">${typeof c==='string'?c:JSON.stringify(c)}</p>`;
+    } else if (s.typ==='liste') {
+      const items=Array.isArray(c)?c:[c];
+      h+=`<ul style="margin:0;padding-left:17px">${items.map(it=>`<li style="font-size:13px;color:#3a3a48;line-height:1.7;margin-bottom:3px">${it}</li>`).join('')}</ul>`;
+    } else if (s.typ==='checkliste') {
+      const items=Array.isArray(c)?c:[c];
+      h+=items.map(it=>`<div style="display:flex;align-items:flex-start;gap:9px;padding:6px 0;border-bottom:1px solid #f0f0f8"><div style="width:15px;height:15px;border:1.5px solid #c0c0d0;border-radius:3px;flex-shrink:0;margin-top:1px"></div><span style="font-size:13px;color:#3a3a48;line-height:1.5">${it}</span></div>`).join('');
+    } else if (s.typ==='tabelle'&&Array.isArray(c)&&c.length) {
+      h+=`<table style="width:100%;border-collapse:collapse;font-size:12px">`;
+      c.forEach((row,ri)=>{
+        const cells=Array.isArray(row)?row:[row];
+        h+=`<tr>${cells.map(cell=>ri===0?`<th style="padding:7px 9px;background:#f3f1ff;color:#3c3489;font-weight:600;text-align:left;border:1px solid #e0dff8">${cell}</th>`:`<td style="padding:7px 9px;border:1px solid #e8e8f0;color:#3a3a48">${cell}</td>`).join('')}</tr>`;
+      });
+      h+=`</table>`;
+    } else if (s.typ==='hinweis') {
+      h+=`<div style="background:#edfff6;border-left:3px solid #3ecf8e;border-radius:0 7px 7px 0;padding:9px 13px;font-size:13px;color:#1a6645;line-height:1.6">⚠ ${typeof c==='string'?c:JSON.stringify(c)}</div>`;
+    } else {
+      h+=`<p style="font-size:13px;color:#3a3a48;line-height:1.7;margin:0">${typeof c==='string'?c:JSON.stringify(c)}</p>`;
+    }
+    h+=`</div>`;
+  });
+  h+=`</div>`;
+  return h;
+}
+
+function switchDocTab(t) {
+  const isPrev=t==='prev';
+  document.getElementById('doc-preview').style.display=isPrev?'block':'none';
+  document.getElementById('doc-raw').style.display=isPrev?'none':'block';
+  document.getElementById('dt-prev').classList.toggle('on',isPrev);
+  document.getElementById('dt-raw').classList.toggle('on',!isPrev);
+}
+
+// ═══════ EXPORT MODAL ════════════════════════════════════════════════════════
+function openExportModal() {
+  if(!D.rawHtml){toast('Keine Dokumentation vorhanden');return;}
+  // Pre-fill screenshot slots from first sections
+  if(document.getElementById('ss-slots').children.length===0) {
+    D.sections.slice(0,2).forEach(s=>addSsSlot(s.titel));
+  }
+  pickExport('html');
+  document.getElementById('export-overlay').classList.add('on');
+}
+function closeExportModal() { document.getElementById('export-overlay').classList.remove('on'); }
+
+function pickExport(opt) {
+  exportOpt=opt;
+  ['html','word','pdf'].forEach(o=>{
+    const el=document.getElementById('expopt-'+o);
+    el.classList.toggle('on',o===opt);
+    el.style.border=o===opt?'2px solid var(--ac)':'1px solid var(--b2)';
+  });
+  // hints no longer needed — kept for compatibility
+  void(opt);
+}
+
+function addSsSlot(label='') {
+  ssCounter++;
+  const id='ss'+ssCounter;
+  const idx=screenshots.length;
+  screenshots.push({id,label,dataUrl:null});
+  const div=document.createElement('div');
+  div.className='ss-slot'; div.id='slot-'+id;
+  div.innerHTML=`<div class="ss-info">
+    <input class="ss-lbl-input" type="text" value="${label}" placeholder="Beschriftung…" oninput="screenshots[${idx}].label=this.value">
+    <div class="ss-thumb" id="sst-${id}">Kein Bild gewählt</div>
+  </div>
+  <label class="ss-pick">Bild wählen<input type="file" accept="image/*" style="display:none" onchange="loadSs('${id}',${idx},this)"></label>
+  <button class="ss-rm" onclick="removeSs('${id}')">✕</button>`;
+  document.getElementById('ss-slots').appendChild(div);
+}
+
+function loadSs(id,idx,inp) {
+  const f=inp.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=e=>{
+    screenshots[idx].dataUrl=e.target.result;
+    document.getElementById('sst-'+id).innerHTML=`<img src="${e.target.result}" style="max-height:44px;max-width:110px;border-radius:4px;margin-top:3px;object-fit:contain">`;
+  };
+  r.readAsDataURL(f);
+}
+
+function removeSs(id) {
+  const idx=screenshots.findIndex(s=>s.id===id);
+  if(idx>=0) screenshots.splice(idx,1);
+  document.getElementById('slot-'+id)?.remove();
+}
+
+// ─── Baue HTML mit Screenshots ────────────────────────────────────────────
+function buildFinalHtml() {
+  let html=D.rawHtml;
+  const imgs=screenshots.filter(s=>s.dataUrl);
+  if(imgs.length) {
+    html+=`<div style="margin-top:26px"><h2 style="font-size:14px;font-weight:600;color:#1a1030;margin:0 0 14px;padding-bottom:4px;border-bottom:1px solid #e8e8f0">Screenshots</h2>`;
+    imgs.forEach(s=>{
+      html+=`<div style="margin-bottom:18px">`;
+      if(s.label) html+=`<div style="font-size:12px;font-weight:500;color:#3a3a48;margin-bottom:5px">${s.label}</div>`;
+      html+=`<img src="${s.dataUrl}" style="max-width:100%;border-radius:7px;border:1px solid #e8e8f0">`;
+      html+=`</div>`;
+    });
+    html+=`</div>`;
+  }
+  return html;
+}
+
+// ─── Kopieren ─────────────────────────────────────────────────────────────
+async function copyRichHtml(html) {
+  // Methode 1: Clipboard API (HTTPS)
+  if (navigator.clipboard&&window.ClipboardItem) {
+    try {
+      await navigator.clipboard.write([new ClipboardItem({
+        'text/html': new Blob([`<html><body>${html}</body></html>`],{type:'text/html'}),
+        'text/plain':new Blob([document.getElementById('doc-preview').innerText||''],{type:'text/plain'})
+      })]);
+      return true;
+    } catch(_){}
+  }
+  // Methode 2: execCommand mit contenteditable
+  try {
+    const d=document.createElement('div');
+    d.contentEditable='true';
+    d.style.cssText='position:fixed;left:-9999px;top:0;opacity:0;pointer-events:none';
+    d.innerHTML=html;
+    document.body.appendChild(d);
+    const sel=window.getSelection();
+    const range=document.createRange();
+    range.selectNodeContents(d);
+    sel.removeAllRanges();
+    sel.addRange(range);
+    const ok=document.execCommand('copy');
+    sel.removeAllRanges();
+    document.body.removeChild(d);
+    if(ok) return true;
+  } catch(_){}
+  // Methode 3: Plaintext
+  try {
+    const ta=document.createElement('textarea');
+    ta.value=document.getElementById('doc-preview').innerText||html.replace(/<[^>]+>/g,'');
+    ta.style.cssText='position:fixed;left:-9999px;top:0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    return true;
+  } catch(_){ return false; }
+}
+
+// ─── Download ─────────────────────────────────────────────────────────────
+function dlBlob(blob, filename) {
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download=filename;
+  a.style.display='none';
+  document.body.appendChild(a);
+  a.click();
+  // Cleanup after short delay
+  setTimeout(()=>{ document.body.removeChild(a); URL.revokeObjectURL(url); }, 3000);
+}
+
+// ─── Word (pure OOXML+ZIP) ────────────────────────────────────────────────
+function buildWordBlob(html) {
+  const now=new Date().toLocaleDateString('de-CH');
+  const slug=D.topic.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,40);
+  const imgMatches=[...html.matchAll(/<img[^>]+src="(data:image\/(png|jpe?g);base64,[^"]+)"/gi)];
+  const imgs=imgMatches.map((m,i)=>({rId:'rId'+(i+10),ext:m[2].replace('jpeg','jpg'),data:m[1]}));
+
+  const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const strip=s=>s.replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&nbsp;/g,' ').trim();
+
+  let body='';
+  // Titel
+  const h1=html.match(/<h1[^>]*>(.*?)<\/h1>/i);
+  if(h1) body+=`<w:p><w:pPr><w:pStyle w:val="H1"/></w:pPr><w:r><w:t>${esc(strip(h1[1]))}</w:t></w:r></w:p>`;
+  const summ=html.match(/color:#6b6b7a[^>]*>(.*?)<\/p>/i);
+  if(summ) body+=`<w:p><w:r><w:rPr><w:i/><w:color w:val="6b6b7a"/></w:rPr><w:t>${esc(strip(summ[1]))}</w:t></w:r></w:p><w:p/>`;
+
+  const secs=html.split(/<h2[^>]*>/i).slice(1);
+  secs.forEach(sec=>{
+    const tm=sec.match(/^(.*?)<\/h2>/i); if(!tm) return;
+    body+=`<w:p><w:pPr><w:pStyle w:val="H2"/></w:pPr><w:r><w:t>${esc(strip(tm[1]))}</w:t></w:r></w:p>`;
+    const bdy=sec.replace(/^.*?<\/h2>/i,'');
+    [...bdy.matchAll(/<p[^>]*>(.*?)<\/p>/gis)].forEach(p=>{
+      const t=strip(p[1]); if(t) body+=`<w:p><w:r><w:t xml:space="preserve">${esc(t)}</w:t></w:r></w:p>`;
+    });
+    [...bdy.matchAll(/<li[^>]*>(.*?)<\/li>/gis)].forEach(li=>{
+      body+=`<w:p><w:r><w:t xml:space="preserve">• ${esc(strip(li[1]))}</w:t></w:r></w:p>`;
+    });
+    [...bdy.matchAll(/<span[^>]*>(.*?)<\/span>/gis)].forEach(sp=>{
+      if(bdy.includes('border-bottom:1px solid #f0f0f8'))
+        body+=`<w:p><w:r><w:t xml:space="preserve">☐ ${esc(strip(sp[1]))}</w:t></w:r></w:p>`;
+    });
+    if(bdy.includes('<table')){
+      body+=`<w:tbl><w:tblPr><w:tblW w:w="9026" w:type="dxa"/></w:tblPr>`;
+      [...bdy.matchAll(/<tr[^>]*>(.*?)<\/tr>/gis)].forEach((row,ri)=>{
+        body+=`<w:tr>${[...row[1].matchAll(/<t[dh][^>]*>(.*?)<\/t[dh]>/gis)].map(c=>`<w:tc><w:p><w:r><w:rPr>${ri===0?'<w:b/>':''}<w:sz w:val="20"/></w:rPr><w:t>${esc(strip(c[1]))}</w:t></w:r></w:p></w:tc>`).join('')}</w:tr>`;
+      });
+      body+=`</w:tbl><w:p/>`;
+    }
+    const hint=bdy.match(/⚠\s*(.*?)(?=<\/div>)/i);
+    if(hint) body+=`<w:p><w:pPr><w:ind w:left="280"/></w:pPr><w:r><w:rPr><w:color w:val="1a6645"/></w:rPr><w:t xml:space="preserve">⚠ ${esc(strip(hint[1]))}</w:t></w:r></w:p>`;
+    body+=`<w:p/>`;
+  });
+
+  // Bilder
+  imgs.forEach((img,i)=>{
+    const cx=5040000,cy=3024000;
+    body+=`<w:p><w:r><w:drawing><wp:inline><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${i+1}" name="img${i+1}"/>
+      <a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">
+        <pic:pic><pic:nvPicPr><pic:cNvPr id="${i+1}" name="img${i+1}"/><pic:cNvPicPr/></pic:nvPicPr>
+        <pic:blipFill><a:blip r:embed="${img.rId}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>
+        <pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>
+        </pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
+  });
+
+  body+=`<w:p><w:r><w:rPr><w:sz w:val="18"/><w:color w:val="aaaaaa"/></w:rPr><w:t>TDS-RAD · Odoo V18 · ${now}</w:t></w:r></w:p>`;
+
+  const docXml=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+  xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+  xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"
+  xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"
+  xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">
+<w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134"/></w:sectPr></w:body></w:document>`;
+
+  const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+<w:style w:type="paragraph" w:styleId="Normal"><w:name w:val="Normal"/><w:rPr><w:sz w:val="22"/></w:rPr></w:style>
+<w:style w:type="paragraph" w:styleId="H1"><w:name w:val="heading 1"/><w:pPr><w:spacing w:before="240" w:after="120"/></w:pPr><w:rPr><w:b/><w:sz w:val="36"/><w:color w:val="1a1030"/></w:rPr></w:style>
+<w:style w:type="paragraph" w:styleId="H2"><w:name w:val="heading 2"/><w:pPr><w:spacing w:before="180" w:after="80"/></w:pPr><w:rPr><w:b/><w:sz w:val="28"/><w:color w:val="2c2060"/></w:rPr></w:style>
+</w:styles>`;
+
+  const relsXml=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+${imgs.map(img=>`<Relationship Id="${img.rId}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/${img.rId}.${img.ext}"/>`).join('\n')}
+</Relationships>`;
+
+  const ct=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+<Default Extension="xml" ContentType="application/xml"/>
+<Default Extension="png" ContentType="image/png"/>
+<Default Extension="jpg" ContentType="image/jpeg"/>
+<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>
+</Types>`;
+
+  const rootRels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+</Relationships>`;
+
+  const files={
+    '[Content_Types].xml':str2u8(ct),
+    '_rels/.rels':str2u8(rootRels),
+    'word/document.xml':str2u8(docXml),
+    'word/styles.xml':str2u8(styles),
+    'word/_rels/document.xml.rels':str2u8(relsXml)
+  };
+  imgs.forEach(img=>{ files[`word/media/${img.rId}.${img.ext}`]=b642u8(img.data.split(',')[1]); });
+  return buildZip(files);
+}
+
+// ─── Do Export ────────────────────────────────────────────────────────────
+async function runExport(type) {
+  const slug = (D.topic||'dokument').toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,40);
+  const html = buildFinalHtml();
+  const btnId = 'btn-exp-'+type;
+  const btn = document.getElementById(btnId);
+  const origText = btn.textContent;
+  btn.disabled = true; btn.textContent = '…';
+
+  try {
+    if (type === 'html') {
+      const ok = await copyRichHtml(html);
+      showCopyOk(ok ? '✓ Formatierter Text kopiert!' : '⚠ Nur Plaintext kopiert');
+    }
+    else if (type === 'text') {
+      const plain = buildPlainText();
+      const ta = document.createElement('textarea');
+      ta.value = plain;
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      // Also try modern API
+      try { await navigator.clipboard.writeText(plain); } catch(_){}
+      showCopyOk('✓ Text kopiert!');
+    }
+    else if (type === 'word') {
+      const blob = buildWordBlob(html);
+      dlBlob(blob, `tds-rad-${slug}.docx`);
+      showCopyOk('✓ Word-Download gestartet');
+    }
+    else if (type === 'pdf') {
+      const now = new Date().toLocaleDateString('de-CH');
+      const w = window.open('','_blank');
+      if (!w) { showCopyOk('⚠ Popup blockiert — Popup erlauben'); return; }
+      w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${D.topic||'Dokumentation'}</title>
+      <style>@page{margin:2cm}body{font-family:Arial,sans-serif;font-size:11pt;color:#222;line-height:1.6;max-width:none}
+      h1{font-size:18pt;font-weight:bold;color:#1a1030;border-bottom:2px solid #7c6af7;padding-bottom:5pt;margin-bottom:8pt}
+      h2{font-size:13pt;font-weight:bold;border-bottom:1px solid #ddd;padding-bottom:3pt;margin-top:14pt;margin-bottom:6pt}
+      p{margin:3pt 0 6pt}ul,ol{padding-left:16pt;margin:4pt 0}li{margin-bottom:2pt}
+      table{border-collapse:collapse;width:100%;font-size:10pt;margin:6pt 0}
+      th{background:#f3f1ff;color:#3c3489;font-weight:bold;border:1px solid #ccc;padding:5pt 8pt;text-align:left}
+      td{border:1px solid #ddd;padding:5pt 8pt}
+      img{max-width:100%;margin:6pt 0;border:1px solid #ddd;border-radius:4pt}
+      blockquote{border-left:3px solid #3ecf8e;background:#f0fff8;padding:5pt 10pt;margin:6pt 0;color:#1a6645}
+      .meta{font-size:8pt;color:#aaa;margin-top:12pt;border-top:1px solid #eee;padding-top:6pt}
+      @media print{.no-print{display:none}}</style></head><body>
+      ${html}
+      <p class="meta">TDS-RAD · Odoo V18 · ${now}</p>
+      <script>window.onload=function(){setTimeout(function(){window.print();},300)}<\/script>
+      </body></html>`);
+      w.document.close();
+      showCopyOk('✓ PDF-Fenster geöffnet');
+    }
+  } catch(e) {
+    showCopyOk('Fehler: '+e.message);
+  }
+
+  btn.disabled = false; btn.textContent = origText;
+}
+
+function buildPlainText() {
+  // Strip all HTML tags from the preview
+  const div = document.createElement('div');
+  div.innerHTML = buildFinalHtml();
+  // Add newlines after block elements
+  div.querySelectorAll('h1,h2,h3,p,li,tr,div,br').forEach(el => {
+    el.insertAdjacentText('afterend', '\n');
+  });
+  div.querySelectorAll('h1,h2').forEach(el => {
+    el.insertAdjacentText('beforebegin', '\n');
+  });
+  return div.innerText || div.textContent;
+}
+
+function showCopyOk(msg) {
+  const el = document.getElementById('copy-ok');
+  el.textContent = msg || '✓ Erfolgreich!';
+  el.style.color = (msg||'').startsWith('⚠') || (msg||'').startsWith('Fehler') ? '#f5a623' : 'var(--gn)';
+  el.classList.add('on');
+  clearTimeout(showCopyOk._t);
+  showCopyOk._t = setTimeout(() => el.classList.remove('on'), 3500);
+}
+
+// Keep old doExport as alias (safety)
+function doExport() { runExport(exportOpt||'html'); }
+function pickExport(o) { exportOpt=o; }
+
+// ─── ZIP helper ────────────────────────────────────────────────────────────
+function str2u8(s){ return new TextEncoder().encode(s); }
+function b642u8(b64){ const bin=atob(b64),u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i); return u; }
+
+function buildZip(files) {
+  const entries=[],cdir=[];
+  let off=0;
+  for(const [name,data] of Object.entries(files)){
+    const nb=new TextEncoder().encode(name);
+    const crc=crc32(data);
+    const dt=dosDate();
+    const lh=new Uint8Array(30+nb.length);
+    const lv=new DataView(lh.buffer);
+    lv.setUint32(0,0x04034b50,true);lv.setUint16(4,20,true);lv.setUint16(6,0,true);
+    lv.setUint16(8,0,true);lv.setUint16(10,dt.t,true);lv.setUint16(12,dt.d,true);
+    lv.setUint32(14,crc,true);lv.setUint32(18,data.length,true);lv.setUint32(22,data.length,true);
+    lv.setUint16(26,nb.length,true);lv.setUint16(28,0,true);lh.set(nb,30);
+    entries.push(lh,data);
+    const cd=new Uint8Array(46+nb.length);
+    const cv=new DataView(cd.buffer);
+    cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);
+    cv.setUint16(8,0,true);cv.setUint16(10,0,true);cv.setUint16(12,dt.t,true);cv.setUint16(14,dt.d,true);
+    cv.setUint32(16,crc,true);cv.setUint32(20,data.length,true);cv.setUint32(24,data.length,true);
+    cv.setUint16(28,nb.length,true);cv.setUint32(42,off,true);cd.set(nb,46);
+    cdir.push(cd);
+    off+=lh.length+data.length;
+  }
+  const cdb=cat(cdir);
+  const eo=new Uint8Array(22);const ev=new DataView(eo.buffer);
+  ev.setUint32(0,0x06054b50,true);ev.setUint16(8,cdir.length,true);ev.setUint16(10,cdir.length,true);
+  ev.setUint32(12,cdb.length,true);ev.setUint32(16,off,true);
+  return new Blob([cat([...entries,...cdir,eo])],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+}
+function cat(as){const t=as.reduce((s,a)=>s+a.length,0),o=new Uint8Array(t);let p=0;for(const a of as){o.set(a,p);p+=a.length;}return o;}
+function crc32(d){let c=0xFFFFFFFF;const T=crc32.T||(crc32.T=(()=>{const t=new Uint32Array(256);for(let i=0;i<256;i++){let n=i;for(let j=0;j<8;j++)n=(n&1)?(0xEDB88320^(n>>>1)):(n>>>1);t[i]=n;}return t;})());for(let i=0;i<d.length;i++)c=T[(c^d[i])&0xFF]^(c>>>8);return(c^0xFFFFFFFF)>>>0;}
+function dosDate(){const d=new Date();return{t:(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1),d:((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate()};}
+
+// ─── Utils ─────────────────────────────────────────────────────────────────
+function toast(msg){
+  const t=document.getElementById('toast');
+  document.getElementById('toast-msg').textContent=msg;
+  t.classList.add('on'); clearTimeout(toast._t);
+  toast._t=setTimeout(()=>t.classList.remove('on'),3000);
+}
+
+// Close modal on overlay click
+document.getElementById('export-overlay').addEventListener('click',function(e){if(e.target===this)closeExportModal();});
+</script>
+</body>
+</html>
